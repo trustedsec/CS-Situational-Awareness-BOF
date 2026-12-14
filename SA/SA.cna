@@ -177,7 +177,7 @@ If this fails with an error about paging not being supported you can try to use 
 );
 
 alias ldapsearch {
-	local('$args $attributes $result_limit $scope $hostname $domain');
+	local('$bid $query @args $attributes $result_limit $scope $hostname $dn $ldaps');
 	
 	if(size(@_) < 2)
 	{
@@ -185,22 +185,11 @@ alias ldapsearch {
 		return;
 	}
 
+	$bid = shift(@_);
+	$query = shift(@_);
+	@args = split('--', join(" ", @_));
 
-	$ldapsearch_len = 11;
-	$query_len = strlen($2) + 1;
-	$total_mandatory_len = $ldapsearch_len + $query_len;
-	$base_len = strlen($0);
-
-	if($base_len > $total_mandatory_len){
-		$data = substr($0, $total_mandatory_len);
-		@args = split('--', $data);
-	}
-	else{
-		@args = @();
-	}
-
-	local('$query $attributes $scope $hostname $dn $ldaps');
-
+	
 	$query = replaceQuotes($2);
 	$attributes = "*";
 	$result_limit = 0;
